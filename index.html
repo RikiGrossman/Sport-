@@ -166,6 +166,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .tips li{padding-inline-start:14px;border-inline-start:4px solid var(--accent)}
 .note{font-size:13px;color:var(--muted)}
+.linkbtn{min-height:44px;border:0;background:none;color:var(--link);text-decoration:underline;font-weight:500;padding:6px;align-self:center}
 
 .rc details{border-top:1px solid var(--line);padding-top:8px}
 .rc summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--link);cursor:pointer}
@@ -286,6 +287,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         <label class="field">סיסמה (לפחות 6 תווים)<input id="cPass" type="password" autocomplete="current-password" minlength="6" required></label>
         <button class="go" type="submit">כניסה</button>
         <button class="ghost" id="cUp" type="button">הרשמה (פעם ראשונה)</button>
+        <button class="linkbtn" id="cForgot" type="button">שכחתי סיסמה</button>
       </form>
       <div id="cloudOut" hidden style="display:flex;flex-direction:column;gap:10px">
         <p>מחוברת: <b id="cUser"></b></p>
@@ -1293,7 +1295,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
   function authErr(e){
     var c = (e && e.code) || '';
-    if(/invalid-credential|wrong-password|user-not-found/.test(c)) return 'מייל או סיסמה לא נכונים. אם זו הפעם הראשונה, לוחצים "הרשמה".';
+    if(/invalid-credential|wrong-password|user-not-found/.test(c)) return 'מייל או סיסמה לא נכונים. שכחת את הסיסמה? לוחצים "שכחתי סיסמה". אם זו הפעם הראשונה, לוחצים "הרשמה".';
     if(/email-already/.test(c)) return 'המייל כבר רשום. לוחצים "כניסה".';
     if(/weak-password/.test(c)) return 'הסיסמה קצרה מדי (לפחות 6 תווים).';
     if(/invalid-email/.test(c)) return 'כתובת המייל לא תקינה.';
@@ -1309,6 +1311,21 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
   $('cloudIn').onsubmit = function(e){ e.preventDefault(); cAuth('in'); };
   $('cUp').onclick = function(){ cAuth('up'); };
+  // Forgot password: Firebase sends a reset link to the email typed in the field (Hebrew email, Firebase's own reset page)
+  $('cForgot').onclick = function(){
+    var em = $('cEmail').value.trim();
+    if(!em || !$('cEmail').checkValidity()){ cMsg('כותבים למעלה את המייל של החשבון, ואז לוחצים "שכחתי סיסמה".'); $('cEmail').focus(); return; }
+    cMsg('שולחת...');
+    cloudInit().then(function(a){
+      a.auth.languageCode = 'he';
+      return a.A.sendPasswordResetEmail(a.auth, em);
+    }).then(function(){
+      cMsg('אם המייל רשום, נשלח אליו קישור לבחירת סיסמה חדשה. כדאי לבדוק גם בספאם. אחרי שבוחרים סיסמה חדשה חוזרים לכאן ונכנסים איתה.');
+    }).catch(function(e){
+      var c = (e && e.code) || '';
+      cMsg(/invalid-email|missing-email/.test(c) ? 'כתובת המייל לא תקינה.' : /too-many/.test(c) ? 'היו יותר מדי ניסיונות. מנסים שוב בעוד כמה דקות.' : authErr(e));
+    });
+  };
   $('cSync').onclick = function(){ cloudPull(); };
   $('cOut').onclick = function(){ cloudInit().then(function(a){ return a.A.signOut(a.auth); }).then(function(){ cMsg('התנתקת. הנתונים נשארים בטלפון.'); }); };
   if(window.FIREBASE_CONFIG){ cloudInit().catch(function(){}); }
