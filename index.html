@@ -291,6 +291,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         <p>מחוברת: <b id="cUser"></b></p>
         <button class="ghost" id="cSync" type="button">סנכרון עכשיו</button>
         <button class="ghost" id="cOut" type="button">התנתקות</button>
+        <button class="ghost" id="cDel" type="button" style="color:#b3261e">מחיקת החשבון</button>
       </div>
       <p class="note" id="cloudMsg" aria-live="polite"></p>
     </div>
@@ -1311,6 +1312,27 @@ section.step{display:flex;flex-direction:column;gap:12px}
   $('cUp').onclick = function(){ cAuth('up'); };
   $('cSync').onclick = function(){ cloudPull(); };
   $('cOut').onclick = function(){ cloudInit().then(function(a){ return a.A.signOut(a.auth); }).then(function(){ cMsg('התנתקת. הנתונים נשארים בטלפון.'); }); };
+  function cDelete(a, pw){
+    var u = a.auth.currentUser;
+    if(!u) return Promise.resolve();
+    var re = pw ? a.A.reauthenticateWithCredential(u, a.A.EmailAuthProvider.credential(u.email, pw)) : Promise.resolve();
+    return re.then(function(){ return a.F.deleteDoc(a.F.doc(a.db, 'users', u.uid)); })
+      .then(function(){ return a.A.deleteUser(u); });
+  }
+  $('cDel').onclick = function(){
+    if(!cloud.user) return;
+    if(!confirm('למחוק את החשבון ' + cloud.user.email + '?\n\nהחשבון והנתונים שלו בענן יימחקו לצמיתות. זה אותו חשבון של אפליקציית היעדים "היום שלי", ולכן גם היא לא תוכל להתחבר אליו יותר.\nהנתונים שבטלפון הזה נשארים.')) return;
+    cMsg('מוחקת...');
+    cloudInit().then(function(a){
+      return cDelete(a).catch(function(e){
+        if(!/requires-recent-login/.test((e && e.code) || '')) throw e;
+        var pw = prompt('כדי למחוק צריך להקליד שוב את הסיסמה:');
+        if(!pw) throw { code: 'cancelled' };
+        return cDelete(a, pw);
+      });
+    }).then(function(){ cMsg('החשבון נמחק. הנתונים בטלפון נשארו.'); })
+      .catch(function(e){ cMsg((e && e.code) === 'cancelled' ? 'המחיקה בוטלה.' : authErr(e)); });
+  };
   if(window.FIREBASE_CONFIG){ cloudInit().catch(function(){}); }
 
   /* ---------- goals app ("היום שלי") inbox: adds a task after each workout ---------- */
