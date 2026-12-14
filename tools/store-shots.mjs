@@ -1,0 +1,23 @@
+// Takes Play Store phone screenshots of the web app (360x640 CSS px at 3x = 1080x1920).
+import { chromium } from 'playwright';
+const base = 'http://127.0.0.1:8080/index.html';
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, locale: 'he-IL', serviceWorkers: 'block' });
+const page = await ctx.newPage();
+page.on('pageerror', e => console.log('pageerror:', e.message));
+await page.goto(base, { waitUntil: 'networkidle' });
+await page.waitForTimeout(1500);
+const shot = async (name) => { await page.waitForTimeout(800); await page.screenshot({ path: `shots/${name}.png` }); console.log('shot', name); };
+await shot('1-home');
+await page.click('#tabP').catch(e => console.log('tabP', e.message));
+await shot('3-plan');
+await page.click('#tabF').catch(e => console.log('tabF', e.message));
+await shot('4-food');
+await page.evaluate(() => document.getElementById('f3')?.scrollIntoView());
+await shot('5-recipes');
+await page.click('#tabW').catch(e => console.log('tabW', e.message));
+await page.waitForTimeout(500);
+await page.click('#start').catch(e => console.log('start', e.message));
+await page.waitForTimeout(6000);
+await shot('2-run');
+await browser.close();
