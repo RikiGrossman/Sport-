@@ -3,9 +3,13 @@ name: Play bundle
 # Builds the Google Play edition (com.baktana.shortworkout.play) as an unsigned .aab on the
 # "play-latest" pre-release. It is signed with the Play upload key before upload.
 # Play installs the updates, so this edition leaves out the in-app updater: no ApkInstaller plugin,
-# no "install unknown apps" permission, and the build number is not filled in (the update check stays off).
+# no "install unknown apps" permission, and the build number is not filled in (the GitHub update check stays off).
+# Instead it asks Google Play on open (PlayUpdate plugin, native/play) and shows Play's own update screen.
+# A pull request only builds the bundle as a check; it publishes nothing.
 on:
   push:
+    branches: [claude/play-store]
+  pull_request:
     branches: [claude/play-store]
   workflow_dispatch:
 
@@ -28,6 +32,8 @@ jobs:
         run: sed -i 's/"com.baktana.shortworkout"/"com.baktana.shortworkout.play"/' capacitor.config.json && cat capacitor.config.json
       - run: npm run prepare-www
       - run: npx cap add android
+      - name: Google Play in-app updates (update prompt when the app opens)
+        run: sh native/play/setup-play.sh
       - name: Minimum Android 7 (Play automatic protection needs minSdk 24)
         run: |
           sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' android/variables.gradle
@@ -42,6 +48,7 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease --no-daemon
       - name: Publish
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
