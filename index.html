@@ -124,6 +124,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .done .stat div{display:flex;flex-direction:column}
 .done .stat b{font-family:var(--font-display);font-size:28px;font-variant-numeric:tabular-nums}
 .done .stat span{color:var(--muted);font-size:14px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 
 /* food view */
 .food{display:flex;flex-direction:column;gap:26px}
@@ -1213,6 +1214,47 @@ section.step{display:flex;flex-direction:column;gap:12px}
   $('skip').onclick = function(){ if(run && !run.paused) nextPhase(); else if(run){ run.paused = false; $('pause').textContent = 'הפסקה (היא קראה לי)'; nextPhase(); } };
   $('stop').onclick = function(){ finish(false); };
 
+  /* ---------- confetti when a workout is completed ---------- */
+  var confettiRaf = null;
+  function confetti(){
+    try { if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
+    var cv = $('confetti');
+    if(!cv){ cv = document.createElement('canvas'); cv.id = 'confetti'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv); }
+    var ctx = cv.getContext('2d'); if(!ctx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    var colors = ['#2f8cff','#ff7a9c','#ffd23f','#4ade80','#b98cff','#ffffff'], ps = [];
+    function burst(x, dir, n){
+      for(var i=0;i<n;i++){
+        var a = (-Math.PI/2) + dir*(0.25 + Math.random()*0.55), v = 9 + Math.random()*9;
+        ps.push({ x:x, y:H*0.9, vx:Math.cos(a)*v, vy:Math.sin(a)*v, w:6+Math.random()*6, h:8+Math.random()*8,
+          r:Math.random()*6.28, vr:(Math.random()-0.5)*0.35, c:colors[(Math.random()*colors.length)|0], round:Math.random()<0.3 });
+      }
+    }
+    burst(W*0.08, 1, 90); burst(W*0.92, -1, 90);
+    setTimeout(function(){ for(var i=0;i<70;i++) ps.push({ x:Math.random()*W, y:-20-Math.random()*H*0.3, vx:(Math.random()-0.5)*2, vy:2+Math.random()*2,
+      w:6+Math.random()*6, h:8+Math.random()*8, r:Math.random()*6.28, vr:(Math.random()-0.5)*0.3, c:colors[(Math.random()*colors.length)|0], round:Math.random()<0.3 }); }, 350);
+    var start = Date.now();
+    if(confettiRaf) cancelAnimationFrame(confettiRaf);
+    (function frame(){
+      ctx.clearRect(0,0,W,H);
+      var t = Date.now() - start, alive = false;
+      ps.forEach(function(p){
+        p.vy += 0.28; p.vx *= 0.985; p.vy = Math.min(p.vy, 6 + (p.w % 3));
+        p.x += p.vx + Math.sin((t/300) + p.r)*0.6; p.y += p.vy; p.r += p.vr;
+        if(p.y < H + 30) alive = true;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        ctx.globalAlpha = t > 3500 ? Math.max(0, 1 - (t-3500)/1000) : 1;
+        if(p.round){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,6.28); ctx.fill(); }
+        else ctx.fillRect(-p.w/2, -p.h/4, p.w, p.h/2*Math.abs(Math.cos(p.r*2)) + 1);
+        ctx.restore();
+      });
+      if(alive && t < 4500 && curView === 'done') confettiRaf = requestAnimationFrame(frame);
+      else { confettiRaf = null; ctx.clearRect(0,0,W,H); }
+    })();
+    try { beep(660,0.12); setTimeout(function(){ beep(880,0.12); }, 130); setTimeout(function(){ beep(1175,0.25); }, 260); } catch(e){}
+  }
+
   function finish(completed){
     clearInterval(timer); timer = null;
     try { if(wake){ wake.release(); wake = null; } } catch(e){}
@@ -1237,6 +1279,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     }
     sel.circuit = null;
     show('done');
+    if(completed && done > 0) confetti();
   }
 
 
