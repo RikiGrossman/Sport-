@@ -58,6 +58,8 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .chip strong{font-family:var(--font-display);font-size:22px;line-height:1.1}
 .chip span{font-size:12px;color:var(--muted)}
 .chip[aria-pressed="true"]{border-color:var(--primary);background:var(--soft)}
+.chips.lv{grid-template-columns:repeat(3,1fr)}
+.chips.lv strong{font-size:18px}
 .hint{color:var(--muted);font-size:15px}
 
 .cards{display:flex;flex-direction:column;gap:12px}
@@ -248,6 +250,11 @@ section.step{display:flex;flex-direction:column;gap:12px}
       <span id="weekTxt" class="hint"></span>
     </div>
   </div>
+
+  <section class="step" aria-label="רמה">
+    <div class="chips lv" id="levels"></div>
+    <p class="hint" id="lvHint"></p>
+  </section>
 
   <section class="step" aria-label="זמן פנוי">
     <div class="chips" id="times"></div>
@@ -597,9 +604,38 @@ section.step{display:flex;flex-direction:column;gap:12px}
 
   var KEYS = Object.keys(CIRCUITS);
   var PER = 4;
+
+  /* ---------- רמות ---------- */
+  /* לכל תרגיל יש רמה: 1 בסיסי, 2 בינוני, 3 מאתגר.
+     תרגיל חדש יכול לשאת את הרמה בעצמו, למשל { n: '...', r: '...', c: '...', lv: 3 }.
+     לתרגילים הקיימים הרמה כתובה כאן לפי השם. תרגיל בלי רמה נחשב בינוני. */
+  var LEVELS = [
+    { v: 1, n: 'מתחילה', h: 'תרגילים עדינים ובסיסיים, טוב לחזרה לאימונים.' },
+    { v: 2, n: 'בינונית', h: 'שילוב של תרגילים בסיסיים ומאתגרים, כל התרגילים במעגל.' },
+    { v: 3, n: 'מתקדמת', h: 'התרגילים המאתגרים יותר: על רגל אחת, החזקות ותנועות קואורדינציה.' }
+  ];
+  var EX_LV = {
+    'גשר אגן': 1, 'הרמת רגל בשכיבה על הצד': 1, 'סקוואט': 2, 'סקוואט סומו': 2, 'מכרע לאחור': 3, 'עלייה על מדרגה': 3,
+    'שכיבות סמיכה על הקיר': 1, 'פתיחת כתפיים לאחור': 1, 'חתירה': 2, 'הרחבת טריצפס עם בקבוק': 2, 'Bird-dog': 3, 'Dead bug': 3,
+    'הליכה במקום עם ברכיים גבוהות': 1, 'ג׳אמפינג ג׳ק בלי קפיצה': 1, 'סקוואט עם הרמת ידיים': 2, 'דחיפת כתפיים': 2, 'מכרע צדדי': 3, 'פלאנק': 3,
+    'הרמת עקבים': 1, 'Fire hydrant': 1, 'בעיטת חמור': 2, 'סקוואט עם עצירה': 2, 'גשר אגן על רגל אחת': 3, 'מכרע קדימה': 3,
+    'מעגלים קטנים עם ידיים': 1, 'דחיפת כתפיים בישיבה': 1, 'כפיפת מרפקים': 2, 'הרמות צד': 2, 'הרמות קדימה': 3, 'בעיטת טריצפס': 3,
+    'חתול-פרה': 1, 'נגיעות עקב': 1, 'ברך למרפק בעמידה': 2, 'סופרמן': 2, 'פלאנק צדדי על הברך': 3, 'גשר אגן עם צעידה': 3
+  };
+  function lvOf(e){ return e.lv || EX_LV[e.n] || 2; }
+  function lvName(v){ return (LEVELS.filter(function(l){ return l.v === v; })[0] || LEVELS[1]).n; }
+  function curLv(){ return [1,2,3].indexOf(data.lvl) > -1 ? data.lvl : 2; }
+  /* התרגילים הקרובים ביותר לרמה שנבחרה. אם אין מספיק, מרחיבים לרמה הסמוכה, ואז לכל המעגל. */
+  function poolFor(ex, L){
+    for(var d=0; d<=2; d++){
+      var p = ex.filter(function(e){ return Math.abs(lvOf(e) - L) <= d; });
+      if(p.length >= PER) return p;
+    }
+    return ex;
+  }
   /* בכל אימון נבחרים 4 תרגילים מתוך 6, ובכל פעם שהמעגל חוזר החלון זז, כך שהשילוב משתנה */
   function exFor(k){
-    var pool = CIRCUITS[k].ex, n = data.log.filter(function(l){ return l.c === k; }).length, off = (n * 2) % pool.length, o = [];
+    var pool = poolFor(CIRCUITS[k].ex, curLv()), n = data.log.filter(function(l){ return l.c === k; }).length, off = (n * 2) % pool.length, o = [];
     for(var i=0;i<PER;i++) o.push(pool[(off + i) % pool.length]);
     return o;
   }
@@ -808,6 +844,16 @@ section.step{display:flex;flex-direction:column;gap:12px}
     for(var i=0;i<GOAL;i++){ var d = document.createElement('i'); d.className = 'dot' + (i < n ? ' on' : ''); $('dots').appendChild(d); }
     $('weekTxt').textContent = n + '/' + GOAL + ' השבוע';
 
+    var lw = $('levels'); lw.innerHTML = '';
+    LEVELS.forEach(function(l){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(curLv() === l.v));
+      b.innerHTML = '<strong>' + l.n + '</strong><span>רמה</span>';
+      b.onclick = function(){ data.lvl = l.v; save(); renderHome(); };
+      lw.appendChild(b);
+    });
+    $('lvHint').textContent = LEVELS[curLv() - 1].h;
+
     var tw = $('times'); tw.innerHTML = '';
     TIMES.forEach(function(t){
       var b = document.createElement('button');
@@ -833,7 +879,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       b.onclick = function(){ sel.circuit = k; renderHome(); };
       cw.appendChild(b);
     });
-    $('start').innerHTML = 'מתחילות<small>' + CIRCUITS[sel.circuit].name + ' · ' + sel.time + ' דקות</small>';
+    $('start').innerHTML = 'מתחילות<small>' + CIRCUITS[sel.circuit].name + ' · ' + lvName(curLv()) + ' · ' + sel.time + ' דקות</small>';
   }
 
   var DAYN = ['א','ב','ג','ד','ה','ו','ש'];
@@ -853,7 +899,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       var c = CIRCUITS[k], nx = exFor(k), d = document.createElement('details'); d.className = 'pl';
       if(k === sug) d.open = true;
       d.innerHTML = '<summary><span>' + 'אבגדהו'[KEYS.indexOf(k)] + '. ' + c.name + (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</span><span class="wk">' + CHEV + '</span></summary><ol>' +
-        c.ex.map(function(e){ return '<li><b>' + e.n + (nx.indexOf(e) > -1 ? ' <span class="badge">באימון הבא</span>' : '') + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span><div class="figw">' + figSvg(e.n) + '</div></li>'; }).join('') + '</ol>';
+        c.ex.map(function(e){ return '<li><b>' + e.n + (nx.indexOf(e) > -1 ? ' <span class="badge">באימון הבא</span>' : '') + '</b><em>' + e.r + ' · רמה ' + lvName(lvOf(e)) + '</em><br><span>' + e.c + '</span><div class="figw">' + figSvg(e.n) + '</div></li>'; }).join('') + '</ol>';
       pl.appendChild(d);
     });
     renderHist();
@@ -1311,7 +1357,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     var seen = {};
     data.log = (data.log || []).concat(r.log || []).filter(function(l){ var k = l.t + '|' + l.c; if(seen[k]) return false; seen[k] = 1; return true; })
       .sort(function(a,b){ return a.t - b.t; }).slice(-200);
-    if((r.mt || 0) > (data.mt || 0)){ data.pref = r.pref || {}; data.have = r.have || {}; data.prep = r.prep || []; data.mt = r.mt; }
+    if((r.mt || 0) > (data.mt || 0)){ data.pref = r.pref || {}; data.have = r.have || {}; data.prep = r.prep || []; if(r.lvl) data.lvl = r.lvl; data.mt = r.mt; }
     if(r.start && r.start < data.start) data.start = r.start;
     store.set(data);
   }
