@@ -2,6 +2,7 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: write
@@ -38,9 +39,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: short-workout-apk, path: short-workout.apk }
       - name: Publish release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: אימון קצר - APK
           body: "build:${{ github.run_number }}"
+          files: short-workout.apk
+      - name: Publish a test build for this PR (separate from latest, so the in-app update ignores it)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pr-${{ github.event.pull_request.number }}
+          target_commitish: ${{ github.event.pull_request.head.sha }}
+          name: "אימון קצר - בדיקה ל-PR ${{ github.event.pull_request.number }}"
+          body: "build:${{ github.run_number }} (גרסת בדיקה, לא עדכון רשמי)"
+          prerelease: true
           files: short-workout.apk
