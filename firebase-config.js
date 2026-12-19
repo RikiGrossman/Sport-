@@ -7,3 +7,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "931726739406",
   appId: "1:931726739406:web:ee350f1ddcd95d5286cd9f"
 };
+// Sign in with Google inside the Android app: the "Web client ID" of this Firebase project
+// (Firebase console, Authentication, Sign-in method, Google, Web SDK configuration). Public, not a secret.
+// While it is empty the Google button is hidden in the app (the website uses a popup and does not need it).
+window.GOOGLE_WEB_CLIENT_ID = "";
