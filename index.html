@@ -298,6 +298,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         <label class="field">סיסמה (לפחות 6 תווים)<input id="cPass" type="password" autocomplete="current-password" minlength="6" required></label>
         <button class="go" type="submit">כניסה</button>
         <button class="ghost" id="cUp" type="button">הרשמה (פעם ראשונה)</button>
+        <button class="ghost" id="cGoogle" type="button" hidden>המשך עם Google</button>
         <button class="linkbtn" id="cForgot" type="button">שכחתי סיסמה</button>
       </form>
       <div id="cloudOut" hidden style="display:flex;flex-direction:column;gap:10px">
@@ -1483,6 +1484,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     var cfg = window.FIREBASE_CONFIG;
     $('cloudNone').hidden = !!cfg;
     $('cloudIn').hidden = !cfg || !!cloud.user;
+    $('cGoogle').hidden = !googleReady();
     $('cloudOut').hidden = !cfg || !cloud.user;
     if(cloud.user) $('cUser').textContent = cloud.user.email;
     if(typeof GI !== 'undefined' && GI && typeof giRender === 'function'){ giRender(); giFlush(); }
@@ -1537,6 +1539,31 @@ section.step{display:flex;flex-direction:column;gap:12px}
     if(/network/.test(c) || !c) return 'אין חיבור לאינטרנט.';
     return 'הפעולה נכשלה (' + c + ').';
   }
+  /* Sign in with Google. In the app: Android's account picker gives an ID token (GoogleSignInPlugin), which Firebase accepts.
+     On the website: Firebase's Google popup (the site's domain must be in Authentication, Settings, Authorized domains). */
+  function isApp(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+  function googleReady(){ return !!window.FIREBASE_CONFIG && (!isApp() || !!window.GOOGLE_WEB_CLIENT_ID); }
+  function cGoogleIn(){
+    cMsg('רגע...');
+    cloudInit().then(function(a){
+      if(!isApp()) return a.A.signInWithPopup(a.auth, new a.A.GoogleAuthProvider());
+      var C = window.Capacitor;
+      var P = C.registerPlugin ? C.registerPlugin('GoogleSignIn') : C.Plugins && C.Plugins.GoogleSignIn;
+      if(!P) throw { code: 'plugin-missing' };
+      return P.signIn({ webClientId: window.GOOGLE_WEB_CLIENT_ID }).then(function(r){
+        return a.A.signInWithCredential(a.auth, a.A.GoogleAuthProvider.credential(r.idToken));
+      });
+    }).then(function(){ cMsg(''); }).catch(function(e){
+      var t = String((e && (e.code || e.message)) || e || '');
+      if(/cancel|popup-closed|cancelled-popup/.test(t)) return cMsg('');
+      if(/no_account/.test(t)) return cMsg('לא נמצא חשבון Google בטלפון. מוסיפים חשבון בהגדרות הטלפון, או נכנסים עם מייל וסיסמה.');
+      if(/popup-blocked/.test(t)) return cMsg('הדפדפן חסם את חלון Google. מאשרים חלונות קופצים לאתר ומנסים שוב.');
+      if(/unauthorized-domain/.test(t)) return cMsg('הכתובת של האתר עדיין לא אושרה ב-Firebase (Authorized domains).');
+      if(/network/.test(t)) return cMsg('אין חיבור לאינטרנט.');
+      cMsg('הכניסה עם Google לא הצליחה. אפשר להיכנס עם מייל וסיסמה.');
+    });
+  }
+  $('cGoogle').onclick = cGoogleIn;
   function cAuth(kind){
     var em = $('cEmail').value.trim(), pw = $('cPass').value;
     cMsg('רגע...');

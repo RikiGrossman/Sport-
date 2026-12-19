@@ -22,6 +22,17 @@ service cloud.firestore {
 3. Project settings ← Your apps ← Web (`</>`) ← רושמים אפליקציה ומעתיקים את `firebaseConfig`.
 4. מדביקים אותו ב-`firebase-config.js` במקום `null`.
 
+## כניסה עם Google
+בנוסף למייל וסיסמה יש כפתור "המשך עם Google" (לשונית תכניות ← חשבון וגיבוי). באפליקציה זה עובד דרך בורר החשבונות של אנדרואיד (`native/GoogleSignInPlugin.java`, Credential Manager), כי Google לא מאפשרת כניסה בתוך ה-WebView. באתר נפתח חלון של Google.
+
+הגדרות חד-פעמיות ב-Firebase (לא בקוד):
+1. Build ← Authentication ← Sign-in method ← Add new provider ← **Google** ← Enable, בוחרים מייל תמיכה ← Save.
+2. באותו מסך של Google, תחת **Web SDK configuration**, מעתיקים את **Web client ID** ומדביקים אותו ב-`firebase-config.js` בשורה `window.GOOGLE_WEB_CLIENT_ID`. (בלי זה הכפתור מוסתר באפליקציה.)
+3. Project settings ← Your apps ← **Add app** ← Android: Package name `com.baktana.shortworkout`, ו-**SHA-1** `E6:33:23:29:16:8B:92:42:72:FE:F5:3D:A1:9E:F9:D4:5B:92:17:FC` (המפתח הקבוע שנמצא ב-`debug.keystore`). אפשר לדלג על הורדת `google-services.json`. השלב הזה יוצר ב-Google Cloud את לקוח ה-OAuth של אנדרואיד, שבלעדיו הבורר מחזיר שגיאה.
+4. אם משתמשים בגרסת האתר: Authentication ← Settings ← **Authorized domains** ← מוסיפים את הדומיין של האתר (למשל `rikigrossman.github.io`).
+
+מי שכבר נרשם עם מייל וסיסמה וייכנס עם Google באותו מייל יקבל את אותו חשבון (Firebase מחבר ביניהם).
+
 ## רישום אימון באפליקציית היעדים ("היום שלי")
 בסוף כל אימון נשלחת משימה ל"תיבת דואר ל־Claude" של אפליקציית היעדים (אותו פרויקט Firebase): "עשיתי אימון ... · X דקות ✓".
 1. באפליקציית היעדים, לשונית יעדים: הפעלת תיבת דואר, הדבקת החוקים ב־Firestore ← Publish, והעתקת הקוד.
