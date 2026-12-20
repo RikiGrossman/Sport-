@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 button.wk{border:0;background:transparent;padding:6px 4px;min-height:44px}
 .wkrow{background:var(--surface);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}
 .wkrow.cur{border-color:var(--primary)}
-.wkhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wkhead{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .wkhead b{font-family:var(--font-display);font-size:17px}
 .wkhead span{color:var(--muted);font-size:14px}
 .day small{font-size:11px;color:var(--muted)}
@@ -1083,6 +1083,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       var end = new Date(ws); end.setDate(end.getDate() + 7); var wsEnd = end.getTime();
       var wd = {}; data.log.forEach(function(l){ if(l.t >= ws && l.t < wsEnd) wd[dayStart(l.t)] = 1; });
       var cnt = Object.keys(wd).length;
+      var wmin = data.log.filter(function(l){ return l.t >= ws && l.t < wsEnd; }).reduce(function(a, l){ return a + (l.min || 0); }, 0);
       var row = document.createElement('div'); row.className = 'wkrow' + (ws === thisWs ? ' cur' : '');
       var dayHtml = '';
       for(var i = 0; i < 7; i++){
@@ -1092,7 +1093,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         dayHtml += '<div class="day' + (on ? ' on' : '') + (ws === thisWs && i === today ? ' today' : '') + '"><i>' + (on ? '✓' : '') + '</i>' + DAYN[i] + '<small>' + from.getDate() + '</small></div>';
       }
       var last = new Date(ws); last.setDate(last.getDate() + 6);
-      row.innerHTML = '<div class="wkhead"><b>שבוע ' + (idx + 1) + (ws === thisWs ? ' · השבוע' : '') + '</b><span>' + fmtDM(ws) + ' עד ' + fmtDM(last.getTime()) + ' · ' + cnt + ' ' + (cnt === 1 ? 'אימון' : 'אימונים') + '</span></div><div class="days">' + dayHtml + '</div>';
+      row.innerHTML = '<div class="wkhead"><b>שבוע ' + (idx + 1) + (ws === thisWs ? ' · השבוע' : '') + '</b><span>' + fmtDM(ws) + ' עד ' + fmtDM(last.getTime()) + ' · ' + cnt + ' ' + (cnt === 1 ? 'אימון' : 'אימונים') + ' · ' + wmin + ' דק׳</span></div><div class="days">' + dayHtml + '</div>';
       box.insertBefore(row, box.firstChild);
     });
   }
