@@ -43,6 +43,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top p{color:var(--muted);margin-top:2px;font-size:15px}
 .wk{display:inline-flex;align-items:center;gap:4px;color:var(--link);font-family:var(--font-display);font-weight:700;font-size:20px}
+button.wk{border:0;background:transparent;padding:6px 4px;min-height:44px}
+.wkrow{background:var(--surface);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}
+.wkrow.cur{border-color:var(--primary)}
+.wkhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wkhead b{font-family:var(--font-display);font-size:17px}
+.wkhead span{color:var(--muted);font-size:14px}
+.day small{font-size:11px;color:var(--muted)}
 .wk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .info{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .info b{display:block;font-family:var(--font-display);font-size:17px}
@@ -240,7 +247,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       <h1>אימונים</h1>
       <p>כמה זמן יש לך עכשיו?</p>
     </div>
-    <span class="wk" id="wkTitle"></span>
+    <button class="wk" id="wkTitle" type="button" aria-label="כל השבועות והאימונים שלהם"></button>
   </header>
 
   <div class="info">
@@ -271,6 +278,18 @@ section.step{display:flex;flex-direction:column;gap:12px}
   <p class="safety">עוצרים בכאב חד. אם מופיעה בליטה באמצע הבטן או לחץ באגן בזמן תרגיל, מקצרים את התנועה, ומתייעצים עם פיזיותרפיסטית רצפת אגן.</p>
 </div>
 
+<!-- WEEKS -->
+<div id="weeks" class="view" hidden>
+  <header class="top">
+    <div>
+      <h1>השבועות שלי</h1>
+      <p>באילו ימים התאמנת בכל שבוע</p>
+    </div>
+    <button class="ghost" id="weeksBack" type="button">חזרה</button>
+  </header>
+  <div id="weeksList" style="display:flex;flex-direction:column;gap:12px"></div>
+</div>
+
 <!-- PLAN -->
 <div id="plan" class="view" hidden>
   <header class="top">
@@ -278,7 +297,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       <h1>תכניות</h1>
       <p>שלושה מעגלים שמתחלפים לפי הסדר</p>
     </div>
-    <span class="wk" id="wkTitle2"></span>
+    <button class="wk" id="wkTitle2" type="button" aria-label="כל השבועות והאימונים שלהם"></button>
   </header>
   <section class="step">
     <h2>השבוע</h2>
@@ -977,7 +996,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     I: '<rect x="7" y="3" width="10" height="18" rx="4"/><path d="M12 3v18M7 9h10M7 15h10"/>'
   };
   Object.keys(ART_NEW).forEach(function(k){ ART[k] = ART_NEW[k]; });
-  function weekNo(){ return Math.max(1, Math.floor((weekStart(new Date()) - data.start) / (7*86400000)) + 1); }
+  function weekNo(){ return Math.max(1, Math.round((weekStart(new Date()) - data.start) / (7*86400000)) + 1); }
   function doneThisWeek(k){
     var ws = weekStart(new Date());
     return data.log.some(function(l){ return l.t >= ws && l.c === k; });
@@ -1050,6 +1069,30 @@ section.step{display:flex;flex-direction:column;gap:12px}
       pl.appendChild(d);
     });
     renderHist();
+  }
+
+  function fmtDM(t){ var d = new Date(t); return d.getDate() + '.' + (d.getMonth() + 1); }
+  function renderWeeks(){
+    var box = $('weeksList'); box.innerHTML = '';
+    var now = new Date(), thisWs = weekStart(now), today = now.getDay();
+    var first = weekStart(data.log.reduce(function(a, l){ return Math.min(a, l.t); }, data.start || thisWs));
+    var weeks = [];
+    for(var ws = first; ws <= thisWs; ){ weeks.push(ws); var nx = new Date(ws); nx.setDate(nx.getDate() + 7); ws = nx.getTime(); }
+    weeks.forEach(function(ws, idx){
+      var end = new Date(ws); end.setDate(end.getDate() + 7); var wsEnd = end.getTime();
+      var cnt = data.log.filter(function(l){ return l.t >= ws && l.t < wsEnd; }).length;
+      var row = document.createElement('div'); row.className = 'wkrow' + (ws === thisWs ? ' cur' : '');
+      var dayHtml = '';
+      for(var i = 0; i < 7; i++){
+        var from = new Date(ws); from.setDate(from.getDate() + i);
+        var to = new Date(from); to.setDate(to.getDate() + 1);
+        var on = data.log.some(function(l){ return l.t >= from.getTime() && l.t < to.getTime(); });
+        dayHtml += '<div class="day' + (on ? ' on' : '') + (ws === thisWs && i === today ? ' today' : '') + '"><i>' + (on ? '✓' : '') + '</i>' + DAYN[i] + '<small>' + from.getDate() + '</small></div>';
+      }
+      var last = new Date(ws); last.setDate(last.getDate() + 6);
+      row.innerHTML = '<div class="wkhead"><b>שבוע ' + (idx + 1) + (ws === thisWs ? ' · השבוע' : '') + '</b><span>' + fmtDM(ws) + ' עד ' + fmtDM(last.getTime()) + ' · ' + cnt + ' ' + (cnt === 1 ? 'אימון' : 'אימונים') + '</span></div><div class="days">' + dayHtml + '</div>';
+      box.insertBefore(row, box.firstChild);
+    });
   }
 
   function renderHist(){
@@ -1282,14 +1325,15 @@ section.step{display:flex;flex-direction:column;gap:12px}
     return ph;
   }
 
-  var VIEWS = ['home','plan','food','run','done'];
+  var backTo = 'home';
+  var VIEWS = ['home','plan','weeks','food','run','done'];
   var curView = 'home';
   function show(id){
     curView = id;
     VIEWS.forEach(function(k){ $(k).hidden = (k !== id); });
-    $('bnav').hidden = !(id === 'home' || id === 'plan' || id === 'food');
+    $('bnav').hidden = !(id === 'home' || id === 'plan' || id === 'weeks' || id === 'food');
     Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
-      b.setAttribute('aria-current', b.getAttribute('data-v') === id ? 'page' : 'false');
+      b.setAttribute('aria-current', b.getAttribute('data-v') === (id === 'weeks' ? backTo : id) ? 'page' : 'false');
     });
     window.scrollTo(0,0);
   }
@@ -1297,6 +1341,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     if(id === 'home') renderHome();
     else if(id === 'plan'){ renderPlan(); renderCloud(); }
     else if(id === 'food') renderFood();
+    else if(id === 'weeks') renderWeeks();
     show(id);
   }
 
@@ -1671,6 +1716,8 @@ section.step{display:flex;flex-direction:column;gap:12px}
 
   $('start').onclick = startRun;
   $('again').onclick = function(){ go('home'); };
+  ['wkTitle','wkTitle2'].forEach(function(id){ $(id).onclick = function(){ backTo = curView; go('weeks'); }; });
+  $('weeksBack').onclick = function(){ go(backTo); };
   Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
     b.onclick = function(){ go(b.getAttribute('data-v')); };
   });
