@@ -179,6 +179,9 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .tips li{padding-inline-start:14px;border-inline-start:4px solid var(--accent)}
 .note{font-size:13px;color:var(--muted)}
+.legal h2{margin-top:18px}.legal h3{font-size:16px;margin:14px 0 2px}.legal p,.legal li{font-size:15px;line-height:1.6;margin:4px 0}.legal ul{margin:4px 0;padding-inline-start:20px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px}.consent input{width:22px;height:22px;flex:none;margin-top:1px}.consent .linkbtn{min-height:0;padding:0;display:inline}
+#tosGate{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);overflow:auto;padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px}#tosGate[hidden]{display:none}
 .linkbtn{min-height:44px;border:0;background:none;color:var(--link);text-decoration:underline;font-weight:500;padding:6px;align-self:center}
 
 .rc details{border-top:1px solid var(--line);padding-top:8px}
@@ -290,6 +293,53 @@ section.step{display:flex;flex-direction:column;gap:12px}
   <div id="weeksList" style="display:flex;flex-direction:column;gap:12px"></div>
 </div>
 
+<!-- TERMS -->
+<div id="terms" class="view legal" hidden>
+  <header class="top">
+    <div>
+      <h1>תנאי שימוש ומדיניות פרטיות</h1>
+      <p>עודכן: 20 בדצמבר 2026</p>
+    </div>
+    <button class="ghost" id="termsBack" type="button">חזרה</button>
+  </header>
+  <div id="termsBody">
+<h2>תנאי שימוש</h2>
+<h3>1. הסכמה לתנאים</h3>
+<p>השימוש באפליקציית אימון קצר (להלן: &quot;האפליקציה&quot;) כפוף לתנאי שימוש אלה ולמדיניות הפרטיות שבהמשך. אם אינך מסכימ/ה להם, אין להשתמש באפליקציה.</p>
+<p>אימון קצר היא אפליקציה לאימונים קצרים בבית, עם מעקב אחר אימונים שבוצעו, תכניות שבועיות ויומן תזונה. אפשר להשתמש בה בלי חשבון, ואפשר ליצור חשבון (לא חובה) כדי לגבות ולסנכרן את הנתונים בין מכשירים.</p>
+<h3>2. האפליקציה ניתנת כמות שהיא</h3>
+<p>האפליקציה ניתנת לשימוש &quot;כמות שהיא&quot; (AS IS) ו&quot;כפי שהיא זמינה&quot;, ללא כל אחריות, מפורשת או משתמעת, לרבות אחריות לדיוק, לשלמות, להתאמה למטרה מסוימת או לפעולה ללא תקלות או שגיאות.</p>
+<h3>3. אחריות המשתמש/ת לתוכן ולנתונים</h3>
+<p>המשתמש/ת אחראי/ת באופן בלעדי לכל תוכן ונתון שהוא/היא מזין/ה, שומר/ת או משתף/ת באפליקציה, ולכך שיש לו/ה הזכות להשתמש בהם.</p>
+<p>היסטוריית האימונים, התכניות, רישומי התזונה שאת/ה מקליד/ה והנתונים שאת/ה מחבר/ת לשירותים אחרים הם באחריותך.</p>
+<p>באחריות המשתמש/ת לשמור על סודיות פרטי הגישה שלו/ה ולגבות נתונים שחשובים לו/ה.</p>
+<h3>4. הגבלת אחריות</h3>
+<p>מפתחת האפליקציה (להלן: &quot;המפתחת&quot;) לא תישא באחריות לכל נזק, ישיר או עקיף, כספי או אחר, לרבות אובדן נתונים, אובדן רווח או הפסד הנובע מהשימוש באפליקציה או מחוסר היכולת להשתמש בה, בכפוף לדין החל.</p>
+<p>האימונים, התכניות והמידע על תזונה באפליקציה הם כלליים ואינם ייעוץ רפואי, מקצועי או תזונתי ואינם תחליף לו. האימון הוא על אחריותך הבלעדית: מומלץ להיוועץ ברופא/ה לפני התחלת פעילות גופנית, ולהפסיק מיד אם מתעוררים כאב או סחרחורת.</p>
+<p>אין באמור כדי לפגוע בזכויות שאינן ניתנות להגבלה על פי דין.</p>
+<h3>5. זמינות השירות</h3>
+<p>המפתחת אינה מתחייבת לזמינות רציפה או ללא הפרעות של האפליקציה או של השירותים שמאחוריה, ולא לכך שהם יהיו נקיים מתקלות, מהפסקות או מאובדן נתונים. גיבוי וסנכרון לחשבון הם שירות נוסף ואינם תחליף לגיבוי עצמאי.</p>
+<h3>6. שינוי והפסקת השירות</h3>
+<p>המפתחת רשאית בכל עת, לפי שיקול דעתה, לשנות את האפליקציה או את התנאים שלה, להוסיף או להסיר יכולות, או להפסיק את השירות כולו או חלקו, עם הודעה מראש או בלעדיה.</p>
+<h3>7. דין חל</h3>
+<p>על תנאים אלה ועל השימוש באפליקציה יחול דין מדינת ישראל בלבד. הסמכות הבלעדית לדון בכל מחלוקת תהיה לבתי המשפט המוסמכים בישראל.</p>
+<h2>מדיניות פרטיות</h2>
+<h3>מה נשמר ואיפה</h3>
+<ul><li>במכשיר: היסטוריית האימונים, התכניות, ההגדרות, ורישומי התזונה שהקלדת נשמרים באחסון המקומי של האפליקציה במכשיר. אפשר להשתמש בכל האפליקציה בלי חשבון, ואז המידע הזה לא יוצא מהמכשיר.</li><li>חשבון וסנכרון (לא חובה): אם נוצר חשבון, נשמרים כתובת האימייל והסיסמה (דרך Firebase Authentication של Google) ועותק של נתוני האימונים והתכניות (ב-Cloud Firestore של Google), כדי להתחבר מכל מכשיר. בכניסה עם Google נקלטים האימייל והשם מחשבון Google. המידע עובר בחיבור מוצפן (HTTPS).</li><li>חיבור לאפליקציית &quot;היום שלי&quot; (לא חובה): אם הדבקת קוד תיבת דואר, בסוף כל אימון נשלחת משימה על האימון (למשל &quot;עשיתי אימון, X דקות&quot;) לתיבת הדואר של האפליקציה ההיא ב-Cloud Firestore.</li><li>חיבור לאפליקציית התזונה (לא חובה): אם הגדרת כתובת שרת ומפתח גישה, רישומי התזונה ישלחו לשרת שהגדרת. המפתח נשמר רק במכשיר הזה.</li><li>האפליקציה טוענת את רכיבי Firebase מהכתובת gstatic.com של Google.</li></ul>
+<h3>מה לא קורה</h3>
+<p>אין באפליקציה פרסומות, כלי מעקב או אנליטיקה. המידע שלך לא נמכר ולא מועבר לגורמים אחרים, מלבד נותני השירות שצוינו לעיל לצורך הפעלת האפליקציה, או אם נידרש לכך על פי דין.</p>
+<h3>ילדים</h3>
+<p>האפליקציה אינה מיועדת לילדים מתחת לגיל 13.</p>
+<h3>מחיקת נתונים</h3>
+<p>נתוני המכשיר נמחקים בהסרת האפליקציה או בניקוי נתוניה. את מחיקת החשבון ואת כל הנתונים ששמורים בענן אפשר לבקש בכל עת במייל.</p>
+<p>אפשר גם לפנות במייל אל support.baktanaenglish@gmail.com ולבקש מחיקה של הנתונים שנשמרו עליך. הבקשה תטופל בהקדם האפשרי.</p>
+<h3>שינויים במדיניות</h3>
+<p>ייתכנו עדכונים במסמך זה. הגרסה העדכנית תופיע באפליקציה, עם תאריך העדכון.</p>
+<h3>יצירת קשר</h3>
+<p>support.baktanaenglish@gmail.com</p>
+  </div>
+</div>
+
 <!-- PLAN -->
 <div id="plan" class="view" hidden>
   <header class="top">
@@ -315,6 +365,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         <p class="hint">נכנסים עם מייל וסיסמה, וכל הנתונים נשמרים בענן ומתעדכנים בכל מכשיר.</p>
         <label class="field">מייל<input id="cEmail" type="email" autocomplete="email" required></label>
         <label class="field">סיסמה (לפחות 6 תווים)<input id="cPass" type="password" autocomplete="current-password" minlength="6" required></label>
+        <label class="consent"><input id="cTerms" type="checkbox"><span>קראתי ואני מאשרת את <button class="linkbtn" id="cTermsLink" type="button">תנאי השימוש ומדיניות הפרטיות</button> (נדרש להרשמה ולכניסה עם Google)</span></label>
         <button class="go" type="submit">כניסה</button>
         <button class="ghost" id="cUp" type="button">הרשמה (פעם ראשונה)</button>
         <button class="ghost" id="cGoogle" type="button" hidden>המשך עם Google</button>
@@ -327,6 +378,10 @@ section.step{display:flex;flex-direction:column;gap:12px}
       </div>
       <p class="note" id="cloudMsg" aria-live="polite"></p>
     </div>
+  </section>
+  <section class="step">
+    <h2>תנאי שימוש ופרטיות</h2>
+    <button class="ghost" id="termsOpen" type="button">תנאי שימוש ומדיניות פרטיות</button>
   </section>
   <section class="step">
     <h2>חיבור לאפליקציית היעדים</h2>
@@ -471,6 +526,13 @@ section.step{display:flex;flex-direction:column;gap:12px}
 </div>
 
 </main>
+
+<div id="tosGate" role="dialog" aria-modal="true" aria-label="תנאי שימוש ומדיניות פרטיות" hidden>
+  <h1>ברוכים הבאים לאימון קצר</h1>
+  <p class="hint">לפני שמתחילים, יש לקרוא ולאשר את תנאי השימוש ומדיניות הפרטיות.</p>
+  <div class="legal" id="tosBody"></div>
+  <button class="go" id="tosOk" type="button">קראתי ואני מאשרת</button>
+</div>
 
 <nav class="bnav" id="bnav" aria-label="ניווט ראשי">
   <button type="button" id="tabW" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>אימונים</button>
@@ -1329,7 +1391,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
 
   var backTo = 'home';
-  var VIEWS = ['home','plan','weeks','food','run','done'];
+  var VIEWS = ['home','plan','weeks','food','terms','run','done'];
   var curView = 'home';
   function show(id){
     curView = id;
@@ -1591,7 +1653,9 @@ section.step{display:flex;flex-direction:column;gap:12px}
      On the website: Firebase's Google popup (the site's domain must be in Authentication, Settings, Authorized domains). */
   function isApp(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
   function googleReady(){ return !!window.FIREBASE_CONFIG && (!isApp() || !!window.GOOGLE_WEB_CLIENT_ID); }
+  function cNeedTerms(){ if($('cTerms').checked) return false; cMsg('כדי להמשיך צריך לאשר את תנאי השימוש ומדיניות הפרטיות.'); return true; }
   function cGoogleIn(){
+    if(cNeedTerms()) return;
     cMsg('רגע...');
     cloudInit().then(function(a){
       if(!isApp()) return a.A.signInWithPopup(a.auth, new a.A.GoogleAuthProvider());
@@ -1620,7 +1684,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     }).then(function(){ $('cPass').value = ''; cMsg(''); }).catch(function(e){ cMsg(authErr(e)); });
   }
   $('cloudIn').onsubmit = function(e){ e.preventDefault(); cAuth('in'); };
-  $('cUp').onclick = function(){ cAuth('up'); };
+  $('cUp').onclick = function(){ if(cNeedTerms()) return; cAuth('up'); };
   // Forgot password: Firebase sends a reset link to the email typed in the field (Hebrew email, Firebase's own reset page)
   $('cForgot').onclick = function(){
     var em = $('cEmail').value.trim();
@@ -1721,6 +1785,17 @@ section.step{display:flex;flex-direction:column;gap:12px}
   $('again').onclick = function(){ go('home'); };
   ['wkTitle','wkTitle2'].forEach(function(id){ $(id).onclick = function(){ backTo = curView; go('weeks'); }; });
   $('weeksBack').onclick = function(){ go(backTo); };
+  // Terms of use and privacy policy: from the plans tab, and once on the first launch
+  var TERMS_KEY = 'shortWorkoutTerms';
+  $('termsOpen').onclick = function(){ go('terms'); };
+  $('cTermsLink').onclick = function(){ go('terms'); };
+  $('termsBack').onclick = function(){ go('plan'); };
+  (function(){
+    var seen = false; try { seen = localStorage.getItem(TERMS_KEY) === '1'; } catch(e){}
+    if(seen) return;
+    $('tosBody').innerHTML = $('termsBody').innerHTML; $('tosGate').hidden = false;
+    $('tosOk').onclick = function(){ try { localStorage.setItem(TERMS_KEY, '1'); } catch(e){} $('tosGate').hidden = true; };
+  })();
   Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
     b.onclick = function(){ go(b.getAttribute('data-v')); };
   });
