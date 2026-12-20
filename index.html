@@ -465,7 +465,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   <div class="stat">
     <div><b id="sMin">0</b><span>דקות</span></div>
     <div><b id="sEx">0</b><span>תרגילים</span></div>
-    <div><b id="sWeek">0</b><span>אימונים השבוע</span></div>
+    <div><b id="sWeek">0</b><span>ימי אימון השבוע</span></div>
   </div>
   <button class="go" id="again" type="button">חזרה למסך הראשי</button>
 </div>
@@ -972,8 +972,9 @@ section.step{display:flex;flex-direction:column;gap:12px}
     var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - x.getDay()); return x.getTime();
   }
   function weekCount(){
-    var ws = weekStart(new Date());
-    return data.log.filter(function(l){ return l.t >= ws; }).length;
+    var ws = weekStart(new Date()), days = {};
+    data.log.forEach(function(l){ if(l.t >= ws) days[dayStart(l.t)] = 1; });
+    return Object.keys(days).length; /* ימים ייחודיים, לא מספר אימונים */
   }
   function suggested(){
     var last = data.log.length ? data.log[data.log.length-1].c : null;
@@ -1080,7 +1081,8 @@ section.step{display:flex;flex-direction:column;gap:12px}
     for(var ws = first; ws <= thisWs; ){ weeks.push(ws); var nx = new Date(ws); nx.setDate(nx.getDate() + 7); ws = nx.getTime(); }
     weeks.forEach(function(ws, idx){
       var end = new Date(ws); end.setDate(end.getDate() + 7); var wsEnd = end.getTime();
-      var cnt = data.log.filter(function(l){ return l.t >= ws && l.t < wsEnd; }).length;
+      var wd = {}; data.log.forEach(function(l){ if(l.t >= ws && l.t < wsEnd) wd[dayStart(l.t)] = 1; });
+      var cnt = Object.keys(wd).length;
       var row = document.createElement('div'); row.className = 'wkrow' + (ws === thisWs ? ' cur' : '');
       var dayHtml = '';
       for(var i = 0; i < 7; i++){
