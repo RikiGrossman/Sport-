@@ -323,6 +323,12 @@ section.step{display:flex;flex-direction:column;gap:12px}
     <button class="linkbtn" id="focusClear" type="button" hidden>ביטול ההתמקדות (הצגת הכול)</button>
   </section>
   <section class="step">
+    <h2>ציוד זמין</h2>
+    <p class="hint">מסמנים מה יש לך בבית. תרגילים שצריכים ציוד שלא סימנת לא יופיעו באימונים.</p>
+    <div class="filters" id="equipChips" role="group" aria-label="ציוד זמין"></div>
+    <p class="note" id="equipHint" aria-live="polite"></p>
+  </section>
+  <section class="step">
     <h2>לשון פנייה</h2>
     <p class="hint">באיזו לשון להציג את ההוראות בתרגילים ובמסך האימון.</p>
     <div class="filters" id="genderChips" role="group" aria-label="לשון פנייה"></div>
@@ -1004,7 +1010,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
   /* בכל אימון נבחרים 4 תרגילים מתוך 6, ובכל פעם שהמעגל חוזר החלון זז, כך שהשילוב משתנה */
   function exFor(k){
-    var c = CIRCUITS[k], pool = c.all ? c.ex : poolFor(c.ex, curLv()), n = data.log.filter(function(l){ return l.c === k; }).length, off = (n * 2) % pool.length, o = [];
+    var c = CIRCUITS[k], av = availEx(k), pool = c.all ? av : poolFor(av, curLv()), n = data.log.filter(function(l){ return l.c === k; }).length, off = (n * 2) % pool.length, o = [];
     for(var i=0;i<PER;i++) o.push(pool[(off + i) % pool.length]);
     return o;
   }
@@ -1192,9 +1198,25 @@ section.step{display:flex;flex-direction:column;gap:12px}
     return Array.isArray(f) ? f.filter(function(x){ return WTYPES.some(function(t){ return t.id === x; }); }) : [];
   }
   /* בלי התמקדות מוצגים כל האימונים. עם התמקדות, רק מעגלים מהסוגים שנבחרו. */
+  /* ציוד: התרגילים מסומנים אוטומטית לפי הטקסט שלהם. "אפשר" (ציוד רשות) לא נחשב כציוד נדרש. */
+  var EQUIP = [
+    { id: 'weights', n: 'בקבוקי מים או משקולות', re: /בקבוק|משקולות/ },
+    { id: 'chair',   n: 'כיסא, שולחן או מדרגה',  re: /כיסא|מדרגה|שולחן|ספה/ },
+    { id: 'wall',    n: 'קיר',                    re: /קיר/ },
+    { id: 'towel',   n: 'מגבת',                   re: /מגבת/ }
+  ];
+  function eqOf(e){
+    if(e._eq) return e._eq;
+    var txt = e.n + ' ' + e.c.split(/[.]/).filter(function(x){ return !/אפשר/.test(x); }).join('.');
+    return (e._eq = EQUIP.filter(function(q){ return q.re.test(txt); }).map(function(q){ return q.id; }));
+  }
+  function noEqList(){ return Array.isArray(data.noEq) ? data.noEq : []; }
+  function exOk(e){ var no = noEqList(); return !eqOf(e).some(function(q){ return no.indexOf(q) > -1; }); }
+  function availEx(k){ return CIRCUITS[k].ex.filter(exOk); }
   function visKeys(){
-    var f = focusList();
-    return KEYS.filter(function(k){ return !f.length || f.indexOf(CIRCUITS[k].t) > -1; });
+    var f = focusList(), byFocus = KEYS.filter(function(k){ return !f.length || f.indexOf(CIRCUITS[k].t) > -1; });
+    var ok = byFocus.filter(function(k){ return availEx(k).length >= PER; });
+    return ok.length ? ok : byFocus;
   }
   function shownKeys(){
     var v = visKeys();
@@ -1332,10 +1354,10 @@ section.step{display:flex;flex-direction:column;gap:12px}
     }
     var vis = visKeys(), sug = suggested(vis), pl = $('planList'); pl.innerHTML = '';
     vis.forEach(function(k){
-      var c = CIRCUITS[k], nx = exFor(k), d = document.createElement('details'); d.className = 'pl';
+      var c = CIRCUITS[k], nx = exFor(k), d = document.createElement('details'); d.className = 'pl'; var cex = availEx(k); if(cex.length < PER) cex = c.ex;
       if(k === sug) d.open = true;
       d.innerHTML = '<summary><span>' + 'אבגדהוזחטיכלמנס'[KEYS.indexOf(k)] + '. ' + c.name + '<span class="ty">' + typeName(c.t) + '</span>' + (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</span><span class="wk">' + CHEV + '</span></summary><ol>' +
-        c.ex.map(function(e){ return '<li><b>' + e.n + (nx.indexOf(e) > -1 ? ' <span class="badge">באימון הבא</span>' : '') + '</b><em>' + G(e.r) + ' · רמה ' + lvName(lvOf(e)) + '</em><br><span>' + G(e.c) + '</span><div class="figw">' + figSvg(e.n) + '</div></li>'; }).join('') + '</ol>';
+        cex.map(function(e){ return '<li><b>' + e.n + (nx.indexOf(e) > -1 ? ' <span class="badge">באימון הבא</span>' : '') + '</b><em>' + G(e.r) + ' · רמה ' + lvName(lvOf(e)) + '</em><br><span>' + G(e.c) + '</span><div class="figw">' + figSvg(e.n) + '</div></li>'; }).join('') + '</ol>';
       pl.appendChild(d);
     });
     renderHist();
@@ -1823,7 +1845,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     var seen = {};
     data.log = (data.log || []).concat(r.log || []).filter(function(l){ var k = l.t + '|' + l.c; if(seen[k]) return false; seen[k] = 1; return true; })
       .sort(function(a,b){ return a.t - b.t; }).slice(-200);
-    if((r.mt || 0) > (data.mt || 0)){ data.pref = r.pref || {}; data.have = r.have || {}; data.prep = r.prep || []; if(r.lvl) data.lvl = r.lvl; if(Array.isArray(r.focus)) data.focus = r.focus; if(r.gender) data.gender = r.gender; data.mt = r.mt; }
+    if((r.mt || 0) > (data.mt || 0)){ data.pref = r.pref || {}; data.have = r.have || {}; data.prep = r.prep || []; if(r.lvl) data.lvl = r.lvl; if(Array.isArray(r.focus)) data.focus = r.focus; if(r.gender) data.gender = r.gender; if(Array.isArray(r.noEq)) data.noEq = r.noEq; data.mt = r.mt; }
     if(r.start && r.start < data.start) data.start = r.start;
     store.set(data);
   }
@@ -2008,6 +2030,22 @@ section.step{display:flex;flex-direction:column;gap:12px}
       ? 'כל האימונים יהיו מסוג: ' + f.map(typeName).join(', ') + '. אפשר לשנות בכל רגע.'
       : 'לא סומן כלום, לכן מוצגים כל סוגי האימונים.';
     $('focusClear').hidden = !f.length;
+    var eb = $('equipChips'); eb.innerHTML = '';
+    EQUIP.forEach(function(q){
+      var has = noEqList().indexOf(q.id) < 0;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ghost'; b.textContent = q.n; b.setAttribute('aria-pressed', String(has));
+      b.onclick = function(){
+        var cur = noEqList().slice(), i = cur.indexOf(q.id);
+        if(i > -1) cur.splice(i, 1); else cur.push(q.id);
+        data.noEq = cur; sel.circuit = null; save(); renderSettings();
+      };
+      eb.appendChild(b);
+    });
+    var no = noEqList();
+    $('equipHint').textContent = no.length
+      ? 'תרגילים שדורשים ' + no.map(function(id){ return EQUIP.filter(function(q){ return q.id === id; })[0].n; }).join(', ') + ' לא יופיעו באימונים.'
+      : 'יש לך הכול, לכן מוצגים כל התרגילים.';
     var gb = $('genderChips'); gb.innerHTML = '';
     [['f', 'לשון נקבה'], ['m', 'לשון זכר']].forEach(function(g){
       var b = document.createElement('button');
