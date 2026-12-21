@@ -8,6 +8,9 @@
 
 ה-APK נבנה אוטומטית (Actions) בכל שינוי ב-`main`.
 
+## הגדרות והתמקדות
+לשונית "הגדרות": בוחרים התמקדות (בטן, רגליים, גוף עליון, קרדיו ועוד, אפשר כמה) וכל האימונים יהיו מהסוגים האלה. בלי סימון מוצגים כולם. במסך האימונים אפשר לסנן לפי סוג, ואפשר לבחור לשון פנייה (נקבה או זכר).
+
 ## סנכרון לענן (Firebase)
 1. ב-console.firebase.google.com: Add project. אחר כך Build ← Authentication ← Get started ← Email/Password ← Enable.
 2. Build ← Firestore Database ← Create database (production mode). בלשונית Rules מדביקים:
