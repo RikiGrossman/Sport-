@@ -49,9 +49,13 @@ function go(id){
   show(id);
 }
 
+function holdScreen(){
+  try { if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ if(run) wake = w; else w.release(); }).catch(function(){}); } catch(e){}
+}
 function startRun(){
   try { var AC = window.AudioContext || window.webkitAudioContext; if(AC && !audio) audio = new AC(); if(audio && audio.state === 'suspended') audio.resume(); } catch(e){}
-  try { if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){}); } catch(e){}
+  holdScreen();
+  ntFailed = false;
   cur = exFor(sel.circuit);
   var ph = buildPhases();
   run = { phases: ph, i: 0, paused: false, remain: ph[0].dur, endAt: Date.now() + ph[0].dur*1000, lastSec: -1, workDone: 0, startedAt: Date.now(), total: ph.reduce(function(a,p){return a+p.dur;},0) };
@@ -59,6 +63,8 @@ function startRun(){
   renderRun(true);
   clearInterval(timer);
   timer = setInterval(tick, 200);
+  ntSync();
+  ntAskNotifications();
 }
 
 var CIRC = 2 * Math.PI * 44;
@@ -124,21 +130,23 @@ function updateClock(){
 
 function tick(){
   if(!run || run.paused) return;
-  var rem = (run.endAt - Date.now())/1000;
-  var sec = Math.ceil(rem);
-  if(sec <= 3 && sec >= 1 && sec !== run.lastSec){ run.lastSec = sec; beep(660, 0.08); }
-  if(rem <= 0){ nextPhase(); return; }
+  /* אם המסך היה כבוי והדפדפן עצר את השעון, מדלגים קדימה לפי לוח הזמנים המקורי */
+  while(run && Date.now() >= run.endAt) nextPhase(run.endAt);
+  if(!run) return;
+  var sec = Math.ceil((run.endAt - Date.now())/1000);
+  if(sec <= 3 && sec >= 1 && sec !== run.lastSec){ run.lastSec = sec; if(!ntActive()) beep(660, 0.08); }
   updateClock();
 }
 
-function nextPhase(){
-  var p = run.phases[run.i];
+/* at: הזמן שבו השלב הקודם הסתיים לפי הלוח (מעבר אוטומטי). בלי at: דילוג ידני, מעכשיו. */
+function nextPhase(at){
+  var p = run.phases[run.i], auto = typeof at === 'number', from = auto ? at : Date.now();
   if(p.type === 'work') run.workDone++;
-  if(run.i >= run.phases.length - 1){ finish(true); return; }
+  if(run.i >= run.phases.length - 1){ finish(true, auto ? at : undefined); return; }
   run.i++;
   var np = run.phases[run.i];
-  run.remain = np.dur; run.endAt = Date.now() + np.dur*1000; run.lastSec = -1;
-  beep(np.type === 'work' ? 880 : 520, 0.25); buzz(np.type === 'work' ? [120,60,120] : 80);
+  run.remain = np.dur; run.endAt = from + np.dur*1000; run.lastSec = -1;
+  if(!ntActive() && Date.now() - from < 1500){ beep(np.type === 'work' ? 880 : 520, 0.25); buzz(np.type === 'work' ? [120,60,120] : 80); }
   renderRun(true);
 }
 
@@ -146,19 +154,22 @@ $('pause').onclick = function(){
   if(!run) return;
   if(!run.paused){
     run.remain = Math.max(0, (run.endAt - Date.now())/1000); run.paused = true;
+    ntStop();
     this.textContent = G('ממשיכות'); $('phase').innerHTML = '<span class="paused">בהפסקה</span>';
   } else {
     run.paused = false; run.endAt = Date.now() + run.remain*1000; this.textContent = 'הפסקה';
     var p = run.phases[run.i];
     $('phase').textContent = p.type === 'rest' ? 'מנוחה' : (p.type === 'ready' ? G('מתחילות בעוד רגע') : 'תרגיל ' + (p.ex+1) + ' מתוך ' + PER);
+    ntSync();
   }
 };
-$('skip').onclick = function(){ if(run && !run.paused) nextPhase(); else if(run){ run.paused = false; $('pause').textContent = 'הפסקה'; nextPhase(); } };
+$('skip').onclick = function(){ if(!run) return; if(run.paused){ run.paused = false; $('pause').textContent = 'הפסקה'; } nextPhase(); ntSync(); };
 $('stop').onclick = function(){ finish(false); };
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && run){ holdScreen(); tick(); } });
 
 /* ---------- confetti when a workout is completed ---------- */
 var confettiRaf = null;
-function confetti(){
+function confetti(silent){
   try { if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
   var cv = $('confetti');
   if(!cv){ cv = document.createElement('canvas'); cv.id = 'confetti'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv); }
@@ -194,19 +205,24 @@ function confetti(){
     if(alive && t < 4500 && curView === 'done') confettiRaf = requestAnimationFrame(frame);
     else { confettiRaf = null; ctx.clearRect(0,0,W,H); }
   })();
-  try { beep(660,0.12); setTimeout(function(){ beep(880,0.12); }, 130); setTimeout(function(){ beep(1175,0.25); }, 260); } catch(e){}
+  if(!silent) try { beep(660,0.12); setTimeout(function(){ beep(880,0.12); }, 130); setTimeout(function(){ beep(1175,0.25); }, 260); } catch(e){}
 }
 
-function finish(completed){
+/* endedAt: כשהאימון הסתיים מעצמו, לפי לוח הזמנים (אולי כשהמסך היה כבוי) */
+function finish(completed, endedAt){
+  var natural = typeof endedAt === 'number', end = natural ? endedAt : Date.now();
+  /* בסיום טבעי לא עוצרים את השירות, כדי שצליל הסיום יושמע; הוא נעצר לבד */
+  var nativeDone = natural && ntActive();
+  if(!nativeDone) ntStop();
   clearInterval(timer); timer = null;
   try { if(wake){ wake.release(); wake = null; } } catch(e){}
   var done = run ? run.workDone : 0;
-  var mins = run ? Math.max(1, Math.round(Math.min(run.total, (Date.now() - run.startedAt)/1000) / 60)) : 0;
+  var mins = run ? Math.max(1, Math.round(Math.min(run.total, (end - run.startedAt)/1000) / 60)) : 0;
   if(done > 0){
-    data.log.push({ t: Date.now(), c: sel.circuit, ex: done, min: mins });
+    data.log.push({ t: end, c: sel.circuit, ex: done, min: mins });
     data.log = data.log.slice(-200);
     save();
-    giAdd(Date.now(), sel.circuit, mins, done, completed);
+    giAdd(end, sel.circuit, mins, done, completed);
   }
   run = null;
   if(done > 0){
@@ -221,5 +237,5 @@ function finish(completed){
   }
   sel.circuit = null;
   show('done');
-  if(completed && done > 0) confetti();
+  if(completed && done > 0) confetti(nativeDone);
 }

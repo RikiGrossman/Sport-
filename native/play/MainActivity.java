@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GoogleSignInPlugin.class);
+        registerPlugin(WorkoutTimerPlugin.class);
         registerPlugin(PlayUpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }

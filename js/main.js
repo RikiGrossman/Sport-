@@ -13,6 +13,7 @@ if(!data.seed1){
   save();
 }
 applyGender();
+ntStop(); /* אם הדף נטען מחדש באמצע אימון, לא משאירים טיימר ישן פועל */
 if(remApi()) remApply(remGet()).catch(function(){});
 
 $('start').onclick = startRun;

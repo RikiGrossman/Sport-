@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ApkInstallerPlugin.class);
         registerPlugin(GoogleSignInPlugin.class);
+        registerPlugin(WorkoutTimerPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

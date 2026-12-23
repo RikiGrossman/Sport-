@@ -54,6 +54,7 @@ service cloud.firestore {
 | `js/home.js`, `js/food.js`, `js/settings.js` | המסכים |
 | `js/run.js` | מסך האימון והטיימר |
 | `js/cloud.js`, `js/goals-inbox.js` | חשבון, סנכרון וחיבור ל"היום שלי" |
+| `js/native-timer.js`, `native/WorkoutTimer*.java` | צליל ורטט כשהמסך כבוי (באפליקציה) |
 | `js/reminder.js` | תזכורת אימון (באפליקציה בלבד) |
 | `js/account-delete.js`, `js/delete-page.js` | מחיקת חשבון (באפליקציה ובדף `delete-account.html`) |
 | `js/play-update.js` | עדכון דרך Google Play |
