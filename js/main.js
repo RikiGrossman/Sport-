@@ -1,17 +1,6 @@
 /* הפעלה: נטען אחרון, אחרי שכל שאר הקבצים הגדירו את הפונקציות והנתונים. */
 if(!data.start){ data.start = (data.log.length ? data.log[0].t : Date.now()); }
 data.start = dayStart(data.start) - new Date(data.start).getDay()*86400000; save();
-/* חד-פעמי: אימוני שבוע שעבר (29.11 עד 5.12), שלושה מעגלים של 15 דקות. הכניסות קבועות, ולכן מיזוג מהענן לא יכפיל אותן. */
-if(!data.seed1){
-  data.seed1 = 1;
-  [[2026,10,29,'A'],[2026,11,1,'B'],[2026,11,3,'C']].forEach(function(x){
-    var t = new Date(x[0], x[1], x[2], 18, 0).getTime();
-    if(!data.log.some(function(l){ return l.t === t && l.c === x[3]; })) data.log.push({ t: t, c: x[3], ex: 12, min: 15 });
-  });
-  data.log.sort(function(a,b){ return a.t - b.t; });
-  data.start = Math.min(data.start, new Date(2026, 10, 29).getTime());
-  save();
-}
 applyGender();
 ntStop(); /* אם הדף נטען מחדש באמצע אימון, לא משאירים טיימר ישן פועל */
 if(remApi()) remApply(remGet()).catch(function(){});
