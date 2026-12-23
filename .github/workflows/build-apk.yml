@@ -60,3 +60,13 @@ jobs:
           body: "build:${{ github.run_number }} (גרסת בדיקה, לא עדכון רשמי)"
           prerelease: true
           files: short-workout.apk
+      - name: Publish a test build of the release branch (pre-release; the in-app update reads only 'latest')
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/claude/play-release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-play-release
+          target_commitish: ${{ github.sha }}
+          name: "אימון קצר - גרסת בדיקה"
+          body: "build:${{ github.run_number }} (גרסת בדיקה, לא עדכון רשמי)"
+          prerelease: true
+          files: short-workout.apk
