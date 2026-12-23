@@ -100,6 +100,16 @@
     <p class="hint">באיזו לשון להציג את ההוראות בתרגילים ובמסך האימון.</p>
     <div class="filters" id="genderChips" role="group" aria-label="לשון פנייה"></div>
   </section>
+  <section class="step" id="remSection" hidden>
+    <h2>תזכורת אימון</h2>
+    <p class="hint">התראה בימים ובשעה שנוחים לך.</p>
+    <button class="ghost" id="remOn" type="button">הפעלת תזכורת</button>
+    <div id="remOpts" style="display:flex;flex-direction:column;gap:10px" hidden>
+      <div class="filters" id="remDays" role="group" aria-label="ימים"></div>
+      <label class="field">שעה<input id="remTime" type="time"></label>
+    </div>
+    <p class="note" id="remMsg" aria-live="polite"></p>
+  </section>
 </div>
 
 <!-- TERMS -->
@@ -367,6 +377,7 @@
 <script src="js/cloud.js"></script>
 <script src="js/goals-inbox.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/reminder.js"></script>
 <script src="js/main.js"></script>
 <script src="js/play-update.js"></script>
 <script src="js/update-check.js"></script>

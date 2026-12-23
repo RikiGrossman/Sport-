@@ -32,6 +32,7 @@ function renderSettings(){
   $('equipHint').textContent = no.length
     ? 'תרגילים שדורשים ' + no.map(function(id){ return EQUIP.filter(function(q){ return q.id === id; })[0].n; }).join(', ') + ' לא יופיעו באימונים.'
     : 'יש לך הכול, לכן מוצגים כל התרגילים.';
+  renderReminder();
   var gb = $('genderChips'); gb.innerHTML = '';
   [['f', 'לשון נקבה'], ['m', 'לשון זכר']].forEach(function(g){
     var b = document.createElement('button');

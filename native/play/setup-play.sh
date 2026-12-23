@@ -12,3 +12,4 @@ G=android/app/build.gradle
 grep -q "^dependencies {" "$G" || { echo "dependencies block not found"; exit 1; }
 sed -i '0,/^dependencies {/s//dependencies {\n    implementation "androidx.credentials:credentials:1.3.0"\n    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"\n    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"\n    implementation "com.google.android.play:app-update:2.1.0"/' "$G"
 grep -q "com.google.android.play:app-update" "$G" || { echo "dependencies were not added"; exit 1; }
+sh native/setup-common.sh "$PLAY_APP_ID"

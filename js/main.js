@@ -13,6 +13,7 @@ if(!data.seed1){
   save();
 }
 applyGender();
+if(remApi()) remApply(remGet()).catch(function(){});
 
 $('start').onclick = startRun;
 $('again').onclick = function(){ go('home'); };

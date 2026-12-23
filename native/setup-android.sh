@@ -3,6 +3,7 @@
 set -e
 J=android/app/src/main/java/com/baktana/shortworkout
 cp native/ApkInstallerPlugin.java native/GoogleSignInPlugin.java native/MainActivity.java "$J/"
+sh native/setup-common.sh com.baktana.shortworkout
 mkdir -p android/app/src/main/res/xml
 cp native/file_paths.xml android/app/src/main/res/xml/file_paths.xml
 M=android/app/src/main/AndroidManifest.xml
