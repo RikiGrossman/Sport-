@@ -33,7 +33,7 @@ function giAdd(t, circuit, mins, ex, completed){
 }
 function giFlush(){
   var code = giGet(GI.code), cfg = window.FIREBASE_CONFIG;
-  if(GI.busy || !cfg || !giQueue().length) return;
+  if(GI.busy || cloud.deleting || !cfg || !giQueue().length) return;
   if(cloud.user){
     // Signed in (same Firebase account as the goals app): write straight into the account, no code or rules needed
     GI.busy = true;

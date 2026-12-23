@@ -230,3 +230,10 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .nf-set summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link);font-weight:500}
 .nf-form{display:flex;flex-direction:column;gap:12px;padding-top:6px}
 @media (prefers-reduced-motion: reduce){ .bar i,.ring .prog{transition:none} }
+
+/* חלון מחיקת חשבון */
+.modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(24px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
+.modal-in{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px;margin:auto 0}
+.modal-in [data-el="body"],.choice{display:flex;flex-direction:column;gap:10px}
+.choice{border-top:1px solid var(--line);padding-top:12px}
+.go.danger{background:#c62f2f;color:#fff}.ghost.danger{color:#ff8a8a}

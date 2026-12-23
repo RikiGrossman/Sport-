@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחיקת חשבון · אימון קצר</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>מחיקת חשבון · אימון קצר</h1>
+    <p class="hint">Account deletion for the app "אימון קצר" (Short Workout)</p>
+  </header>
+  <p>כאן מוחקים את החשבון ואת הנתונים שבענן, בלי צורך באפליקציה. נכנסים לחשבון, מאמתים ובוחרים מה למחוק.</p>
+  <p class="hint">Sign in, confirm your identity and choose what to delete. You can also email support.baktanaenglish@gmail.com.</p>
+
+  <form class="panel" id="f">
+    <label class="field">מייל / Email<input id="email" type="email" autocomplete="email" required></label>
+    <label class="field">סיסמה / Password<input id="pass" type="password" autocomplete="current-password" required></label>
+    <button class="go" type="submit">כניסה / Sign in</button>
+    <button class="ghost" id="google" type="button">כניסה עם Google</button>
+    <button class="linkbtn" id="forgot" type="button">שכחתי סיסמה</button>
+  </form>
+  <div class="panel" id="in" hidden>
+    <p>מחוברים: <b id="who" dir="ltr"></b></p>
+    <button class="go danger" id="del" type="button">מחיקה / Delete</button>
+    <button class="ghost" id="out" type="button">התנתקות</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+
+  <section>
+    <h2>מה נמחק ומה נשמר</h2>
+    <p>נמחקים מיד ולצמיתות: כתובת האימייל ופרטי הכניסה, ונתוני האימונים, התכניות וההגדרות שבענן. לא שומרים עותק. עותקים בגיבויי התשתית של Google נמחקים לפי מדיניות Google.</p>
+    <p>אותו חשבון משמש גם את אפליקציית היעדים "היום שלי". אם יש בו נתונים שלה, אפשר לבחור: למחוק רק את נתוני האימונים (החשבון נשאר), או את החשבון כולו כולל המשימות והיעדים.</p>
+    <p>נתונים שנשמרו במכשיר נמחקים בהסרת האפליקציה.</p>
+    <p class="hint">Deleted immediately and permanently: your email, sign-in details and the workout data stored in the cloud. The same account is used by the goals app "היום שלי"; if it holds data from that app you choose whether to delete only the workout data or the whole account. Data on your device is removed by uninstalling the app.</p>
+    <p><a href="privacy.html">מדיניות הפרטיות / Privacy policy</a></p>
+  </section>
+</main>
+<script src="firebase-config.js"></script>
+<script src="js/account-delete.js"></script>
+<script src="js/delete-page.js"></script>
+</body>
+</html>

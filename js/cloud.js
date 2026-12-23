@@ -1,5 +1,5 @@
 /* ---------- cloud sync (Firebase: email + password) ---------- */
-var cloud = { api: null, user: null, timer: null, busy: false };
+var cloud = { api: null, user: null, timer: null, busy: false, deleting: false };
 var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 function cMsg(t){ $('cloudMsg').textContent = t || ''; }
 function renderCloud(){
@@ -32,6 +32,7 @@ function mergeRemote(r){
   store.set(data);
 }
 function cloudPull(){
+  if(cloud.deleting) return Promise.resolve();
   cMsg('מסנכרנת...');
   return cloudInit().then(function(a){
     return a.F.getDoc(a.F.doc(a.db, 'users', cloud.user.uid)).then(function(snap){
@@ -42,13 +43,13 @@ function cloudPull(){
 }
 function cloudSend(){
   return cloudInit().then(function(a){
-    if(!cloud.user) return;
+    if(!cloud.user || cloud.deleting) return;
     return a.F.setDoc(a.F.doc(a.db, 'users', cloud.user.uid), { json: JSON.stringify(data), wUpdated: Date.now() }, { merge: true });
   });
 }
 function cloudPush(){
   if(typeof cloud === 'undefined' || !cloud) return;
-  if(!cloud.user) return;
+  if(!cloud.user || cloud.deleting) return;
   clearTimeout(cloud.timer);
   cloud.timer = setTimeout(function(){ cloudSend().catch(function(){}); }, 1500);
 }
@@ -114,4 +115,29 @@ $('cForgot').onclick = function(){
 };
 $('cSync').onclick = function(){ cloudPull(); };
 $('cOut').onclick = function(){ cloudInit().then(function(a){ return a.A.signOut(a.auth); }).then(function(){ cMsg('התנתקת. הנתונים נשארים בטלפון.'); }); };
+/* מחיקת חשבון (Google Play דורש אותה מתוך האפליקציה). הסנכרון מושהה כל עוד החלון פתוח, כדי שלא ייכתב מחדש מה שנמחק. */
+function cGoogleAgain(a){
+  if(!isApp()) return a.A.reauthenticateWithPopup(a.auth.currentUser, new a.A.GoogleAuthProvider());
+  var P = window.Capacitor.registerPlugin('GoogleSignIn');
+  return P.signIn({ webClientId: window.GOOGLE_WEB_CLIENT_ID }).then(function(r){
+    return a.A.reauthenticateWithCredential(a.auth.currentUser, a.A.GoogleAuthProvider.credential(r.idToken));
+  });
+}
+$('cDel').onclick = function(){
+  if(!cloud.user) return;
+  cMsg('');
+  cloudInit().then(function(a){
+    cloud.deleting = true; clearTimeout(cloud.timer);
+    AccountDelete.dialog({
+      api: a, google: cGoogleAgain,
+      close: function(){ cloud.deleting = false; },
+      done: function(kind){
+        giSaveQ([]);
+        if(kind === 'account'){ cMsg('החשבון נמחק. הנתונים שבטלפון הזה נשארו.'); return; }
+        /* מתנתקים, אחרת הסנכרון הבא היה מעלה שוב את מה שנמחק */
+        a.A.signOut(a.auth).then(function(){ cMsg('נתוני האימונים בענן נמחקו והתנתקת. הנתונים שבטלפון נשארו. אם החשבון מחובר במכשיר נוסף, יש להתנתק גם שם.'); });
+      }
+    });
+  }).catch(function(){ cMsg('אין חיבור לאינטרנט.'); });
+};
 if(window.FIREBASE_CONFIG){ cloudInit().catch(function(){}); }
