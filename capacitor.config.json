@@ -1,1 +1,2 @@
-{ "appId": "com.baktana.shortworkout", "appName": "אימון קצר", "webDir": "www" }
+{ "appId": "com.baktana.shortworkout", "appName": "אימון קצר", "webDir": "www",
+  "plugins": { "SystemBars": { "style": "DARK" } } }
