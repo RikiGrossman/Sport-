@@ -17,7 +17,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
       - run: npm run prepare-www
-      - run: sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
+      - run: sed -i "s/__BUILD__/${{ github.run_number }}/" www/js/update-check.js
       - run: npx cap add android
       - run: sh native/setup-android.sh
       - name: Raise versionCode every build (Android refuses same/lower version)
