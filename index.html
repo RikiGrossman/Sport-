@@ -51,6 +51,10 @@ button.wk{border:0;background:transparent;padding:6px 4px;min-height:44px}
 .wkhead span{color:var(--muted);font-size:14px}
 .day small{font-size:11px;color:var(--muted)}
 .wk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nextup{background:var(--soft);border:2px solid var(--primary);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nextup b{display:block;font-family:var(--font-display);font-size:21px}
+.nextup .s{display:block;color:var(--muted);font-size:14px}
+.nextup button{flex:none;min-height:48px;border:0;border-radius:14px;background:var(--primary);color:var(--primary-ink);font-weight:700;padding:8px 18px}
 .info{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .info b{display:block;font-family:var(--font-display);font-size:17px}
 .info span.s{color:var(--muted);font-size:14px}
@@ -262,6 +266,15 @@ section.step{display:flex;flex-direction:column;gap:12px}
     </div>
     <button class="wk" id="wkTitle" type="button" aria-label="כל השבועות והאימונים שלהם"></button>
   </header>
+
+  <div class="nextup">
+    <div>
+      <span class="s">האימון הבא</span>
+      <b id="nextName"></b>
+      <span class="s" id="nextInfo"></span>
+    </div>
+    <button id="nextStart" type="button"></button>
+  </div>
 
   <div class="info">
     <div>
@@ -1354,6 +1367,10 @@ section.step{display:flex;flex-direction:column;gap:12px}
     if(fl.length) $('focusEdit').onclick = function(){ go('settings'); };
     var shown = shownKeys(), sug = suggested(shown);
     if(shown.indexOf(sel.circuit) < 0) sel.circuit = sug;
+    $('nextName').textContent = CIRCUITS[sug].name;
+    $('nextInfo').textContent = typeName(CIRCUITS[sug].t) + ' · ' + lvName(curLv()) + ' · ' + sel.time + ' דקות';
+    $('nextStart').textContent = G('מתחילות');
+    $('nextStart').onclick = function(){ sel.circuit = sug; renderHome(); startRun(); };
     var cw = $('cards'); cw.innerHTML = '';
     shown.forEach(function(k){
       var c = CIRCUITS[k], xs = exFor(k), ok = doneThisWeek(k);
