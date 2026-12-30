@@ -1636,17 +1636,29 @@ section.step{display:flex;flex-direction:column;gap:12px}
   };
 
   /* ---------- sound ---------- */
-  function beep(freq, dur){
+  function beep(freq, dur, vol){
     if(!audio) return;
     try {
       var o = audio.createOscillator(), g = audio.createGain();
       o.frequency.value = freq; o.type = 'sine';
-      g.gain.value = 0.15;
+      g.gain.value = vol || 0.15;
       o.connect(g); g.connect(audio.destination);
       o.start(); o.stop(audio.currentTime + dur);
     } catch(e){}
   }
   function buzz(ms){ try { if(navigator.vibrate) navigator.vibrate(ms); } catch(e){} }
+
+  /* ---------- החלפת צד באמצע תרגיל ---------- */
+  var SWITCH_EXTRA = ['הליכת סרטן צדדית', 'מעגלים קטנים עם ידיים', 'קימה מרגל אחת מכיסא']; // מתחלפים באמצע אף שזה לא כתוב בהנחיה
+  function needsSwitch(e){ return /מחליפה (צד|רגל|יד) באמצע/.test(e.c) || SWITCH_EXTRA.indexOf(e.n) >= 0; }
+  /* צליל שונה מהספירה לאחור ומהמעבר בין תרגילים: שלוש פעמים גבוה-נמוך */
+  function switchSignal(){
+    [0, 1, 2].forEach(function(i){
+      setTimeout(function(){ beep(1320, 0.12, 0.35); }, i*320);
+      setTimeout(function(){ beep(990, 0.12, 0.35); }, i*320 + 140);
+    });
+    buzz([250,100,250,100,250]);
+  }
 
   /* ---------- run ---------- */
   function buildPhases(){
@@ -1724,7 +1736,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         $('exCue').textContent = G(e.c);
         setDemo(e);
         var nxt = run.phases[run.i+1];
-        $('next').textContent = nxt ? 'אחרי זה: מנוחה' : 'זה התרגיל האחרון.';
+        $('next').textContent = needsSwitch(e) ? 'באמצע יישמע צליל להחלפה' : (nxt ? 'אחרי זה: מנוחה' : 'זה התרגיל האחרון.');
       } else {
         var ne = c.ex[p.ex];
         $('phase').textContent = 'מנוחה';
@@ -1765,6 +1777,12 @@ section.step{display:flex;flex-direction:column;gap:12px}
     var sec = Math.ceil(rem);
     if(sec <= 3 && sec >= 1 && sec !== run.lastSec){ run.lastSec = sec; beep(660, 0.08); }
     if(rem <= 0){ nextPhase(); return; }
+    var p = run.phases[run.i];
+    if(p.type === 'work' && !run.switched && rem <= p.dur/2 && needsSwitch(cur[p.ex])){
+      run.switched = true;
+      switchSignal();
+      $('next').textContent = 'להחליף עכשיו!';
+    }
     updateClock();
   }
 
@@ -1774,7 +1792,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     if(run.i >= run.phases.length - 1){ finish(true); return; }
     run.i++;
     var np = run.phases[run.i];
-    run.remain = np.dur; run.endAt = Date.now() + np.dur*1000; run.lastSec = -1;
+    run.remain = np.dur; run.endAt = Date.now() + np.dur*1000; run.lastSec = -1; run.switched = false;
     beep(np.type === 'work' ? 880 : 520, 0.25); buzz(np.type === 'work' ? [120,60,120] : 80);
     renderRun(true);
   }
